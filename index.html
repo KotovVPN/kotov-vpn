@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d0b">
+<title>KOTOV VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+ --bg:#080d0b;--panel:#111a15;--panel2:#17231b;
+ --green:#19c37d;--text:#f2f7f4;--muted:#91a096;
+ --border:#29382f;--red:#ff6565;--gold:#e9bd67;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:520px;margin:auto;padding:20px 16px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+.status{font-size:10px;color:var(--green);border:1px solid #176a49;padding:7px 10px;border-radius:20px}
+.greeting{color:var(--muted);font-size:11px;letter-spacing:1.5px}
+h1{font-size:26px;margin:7px 0 20px}
+h2{font-size:19px;margin:0 0 10px}
+.card{background:linear-gradient(145deg,#14221a,#101713);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:15px}
+.card-title{font-size:13px;color:var(--muted)}
+.plan-name{font-size:27px;font-weight:850;margin:8px 0}
+.green{color:var(--green)}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{width:100%;border:0;border-radius:13px;padding:14px;font-weight:750;background:var(--green);color:#06130c}
+.btn.secondary{background:#1b2921;color:var(--text);border:1px solid var(--border)}
+.btn.danger{background:#351b1b;color:#ff8585;border:1px solid #713333}
+.btn.gold{background:#d9ae56;color:#171006}
+.btn:disabled{opacity:.45}
+.tag{font-size:10px;color:var(--green);border:1px solid #176a49;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.tag.gold{color:var(--gold);border-color:#80652d}
+.progress{height:7px;background:#29382f;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--green);border-radius:20px}
+.section{display:none}
+.section.active{display:block}
+.notice{border:1px solid #72552a;background:#2b2113;color:#f4c77c;padding:13px;border-radius:13px;font-size:12px;line-height:1.5;margin:12px 0}
+.notice.red{border-color:#713333;background:#291717;color:#ff9999}
+.device{padding:14px 0;border-bottom:1px solid var(--border)}
+.device:last-child{border-bottom:0}
+.device-top{display:flex;align-items:center;gap:11px}
+.device-icon{width:43px;height:43px;border-radius:13px;background:#1b2b22;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.device-info{flex:1;min-width:0}
+.device-info strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.device-info span{font-size:11px;color:var(--muted)}
+.device-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.icon-btn{border:1px solid var(--border);background:#17221b;color:var(--text);padding:8px 10px;border-radius:9px;font-size:11px}
+.input{width:100%;padding:14px;border:1px solid var(--border);background:#0b120e;color:white;border-radius:12px;margin:9px 0 14px;outline:none}
+.input:focus{border-color:var(--green)}
+.price{font-size:28px;font-weight:850;margin:9px 0}
+.app-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.app-item:last-child{border:0}
+.app-icon{width:43px;height:43px;border-radius:12px;background:#1c2b22;display:grid;place-items:center;font-size:20px}
+.app-info{flex:1}
+.app-info strong{font-size:14px}
+.app-info p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(9,15,11,.97);border-top:1px solid var(--border);display:flex;justify-content:center;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(15px)}
+.nav button{flex:1;max-width:105px;background:none;border:0;color:var(--muted);font-size:10px;padding:6px 2px}
+.nav button span{display:block;font-size:19px;margin-bottom:4px}
+.nav button.active{color:var(--green)}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:#111a15;border:1px solid var(--border);border-radius:22px 22px 0 0;padding:23px 18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.close{float:right;background:none;border:0;color:white;font-size:22px}
+.footer-note{text-align:center;color:#66756b;font-size:10px;line-height:1.5;margin:22px 8px}
+.timer{font-size:24px;font-weight:850;letter-spacing:1px}
+.admin-label{color:var(--gold);font-size:10px;letter-spacing:1.5px}
+.admin-card{border-color:#66502b}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0c130f;border:1px solid var(--border);padding:13px;border-radius:13px}
+.stat strong{display:block;font-size:23px;margin-top:5px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+ <div class="logo">KOTOV<span>.</span>VPN</div>
+ <div class="status">● PREMIUM SERVICE</div>
+</header>
+
+<main>
+<!-- ГЛАВНАЯ -->
+<section class="section active" id="home">
+ <div class="greeting">ЛИЧНЫЙ КАБИНЕТ</div>
+ <h1>Добро пожаловать</h1>
+
+ <div class="card">
+  <div class="row">
+   <div class="card-title">Ваша подписка</div>
+   <span class="tag" id="planStatus">FREE</span>
+  </div>
+  <div class="plan-name" id="planName">FREE</div>
+  <div class="small" id="planDescription">Пробный доступ на 24 часа</div>
+  <div style="height:17px"></div>
+  <div class="card-title" id="expiryLabel">До окончания пробного периода</div>
+  <div class="timer green" id="countdown">24:00:00</div>
+  <div class="progress"><div id="trialProgress" style="width:100%"></div></div>
+  <div class="small" id="expiryDate">Пробный период активен</div>
+  <div style="height:16px"></div>
+  <button class="btn" id="renewButton" onclick="showSection('plans')">Продлить подписку</button>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <strong>Пользователи</strong>
+   <span class="tag" id="userCount">1 / 1</span>
+  </div>
+  <div class="progress"><div id="userProgress" style="width:100%"></div></div>
+  <div class="small" id="userLimitText">FREE: 1 пользователь</div>
+  <div style="height:14px"></div>
+  <button class="btn secondary" onclick="showSection('users')">Управление пользователями</button>
+ </div>
+
+ <div class="card">
+  <div class="card-title">Быстрый доступ</div>
+  <div style="height:12px"></div>
+  <button class="btn secondary" onclick="showSection('plans')">Тарифы и продление</button>
+  <div style="height:9px"></div>
+  <button class="btn secondary" onclick="showSection('apps')">Приложения для подключения</button>
+ </div>
+</section>
+
+<!-- ПОЛЬЗОВАТЕЛИ -->
+<section class="section" id="users">
+ <div class="greeting">УПРАВЛЕНИЕ ДОСТУПОМ</div>
+ <h1>Мои пользователи</h1>
+
+ <div class="card">
+  <div class="row">
+   <div>
+    <div class="card-title">Используется мест</div>
+    <div class="plan-name" id="usersCountBig">1 / 1</div>
+   </div>
+   <span class="tag" id="usersPlanTag">FREE</span>
+  </div>
+  <div class="progress"><div id="usersProgress" style="width:100%"></div></div>
+  <div class="small" id="usersDescription"></div>
+ </div>
+
+ <div id="usersNotice"></div>
+
+ <div class="card">
+  <div class="row">
+   <strong>Список пользователей</strong>
+   <span class="small" id="usersTotal">1 пользователь</span>
+  </div>
+  <div id="usersList"></div>
+  <div style="height:14px"></div>
+  <button class="btn" onclick="openAddModal()">+ Добавить пользователя</button>
+ </div>
+
+ <div class="card">
+  <div class="card-title">Дополнительный пользователь</div>
+  <div class="price green">90 ₽ <span class="small">/ месяц</span></div>
+  <div class="small">Три пользователя включены в PREMIUM. Каждый следующий оплачивается отдельно.</div>
+ </div>
+</section>
+
+<!-- ТАРИФЫ -->
+<section class="section" id="plans">
+ <div class="greeting">ТАРИФЫ И ОПЛАТА</div>
+ <h1>Выбери свой доступ</h1>
+ <div class="card">
+  <span class="tag">ПРОБНЫЙ ДОСТУП</span>
+  <div class="plan-name">FREE</div>
+  <div class="price green">0 ₽</div>
+  <p class="small">• 24 часа после первой активации</p>
+  <p class="small">• 1 пользователь</p>
+  <p class="small">• После окончания требуется платная подписка</p>
+ </div>
+ <div class="card">
+  <span class="tag gold">PREMIUM</span>
+  <div class="plan-name">PREMIUM</div>
+  <div class="price green">399 ₽ <span class="small">/ месяц</span></div>
+  <p class="small">• До 3 пользователей включено</p>
+  <p class="small">• Отдельная ссылка HAPP каждому</p>
+  <p class="small">• Дополнительный пользователь — 90 ₽ / месяц</p>
+  <button class="btn" onclick="requestPayment('premium')">Подключить PREMIUM</button>
+  <div style="height:10px"></div>
+  <button class="btn secondary" onclick="requestPayment('renew')">Продлить подписку</button>
+ </div>
+ <div class="notice">Оплата пока не подключена. После интеграции платёжной системы эти кнопки будут создавать реальные платежи.</div>
+</section>
+
+<!-- ПРИЛОЖЕНИЯ -->
+<section class="section" id="apps">
+ <div class="greeting">VPN CLIENTS</div>
+ <h1>Приложения</h1>
+ <div class="card">
+  <div class="row"><strong>HAPP</strong><span class="tag">РЕКОМЕНДУЕМ</span></div>
+  <p class="small">Вставляй или открывай персональную ссылку подписки в HAPP. Выбор серверов выполняется внутри VPN-клиента.</p>
+ </div>
+ <div class="card">
+  <div class="app-item"><div class="app-icon">H</div><div class="app-info"><strong>HAPP</strong><p>Рекомендуемый VPN-клиент</p></div><span class="tag">TOP</span></div>
+  <div class="app-item"><div class="app-icon">N</div><div class="app-info"><strong>NekoBox</strong><p>Альтернативный клиент</p></div></div>
+  <div class="app-item"><div class="app-icon">V</div><div class="app-info"><strong>v2rayNG</strong><p>Клиент для Android</p></div></div>
+  <div class="app-item"><div class="app-icon">S</div><div class="app-info"><strong>Shadowrocket</strong><p>Клиент для iOS</p></div></div>
+  <div class="app-item"><div class="app-icon">K</div><div class="app-info"><strong>Karing</strong><p>Альтернативный клиент</p></div></div>
+ </div>
+</section>
+
+<!-- ПОДДЕРЖКА -->
+<section class="section" id="support">
+ <div class="greeting">HELP CENTER</div>
+ <h1>Поддержка</h1>
+ <div class="card">
+  <strong>Нужна помощь?</strong>
+  <p class="small">Напиши нам, если возникли вопросы с подпиской или подключением.</p>
+  <button class="btn" onclick="window.open('https://t.me/KotovVpnServiceBot','_blank')">Открыть Telegram-бота</button>
+ </div>
+</section>
+
+<!-- АДМИНКА: ПОКАЗЫВАЕТСЯ ТОЛЬКО АДМИНУ -->
+<section class="section" id="admin">
+ <div class="admin-label">KOTOV VPN · CONTROL CENTER</div>
+ <h1>Админ-панель</h1>
+
+ <div class="card admin-card">
+  <div class="row">
+   <strong>Главный администратор</strong>
+   <span class="tag gold">OWNER</span>
+  </div>
+  <div class="small" style="margin-top:8px">Telegram ID: 7036899752</div>
+ </div>
+
+ <div class="stat-grid">
+  <div class="stat"><span class="small">Аккаунты в этом браузере</span><strong id="adminUsers">1</strong></div>
+  <div class="stat"><span class="small">PREMIUM</span><strong id="adminPremium">0</strong></div>
+  <div class="stat"><span class="small">FREE</span><strong id="adminFree">1</strong></div>
+  <div class="stat"><span class="small">Доп. пользователи</span><strong id="adminExtra">0</strong></div>
+ </div>
+
+ <div class="card admin-card" style="margin-top:15px">
+  <strong>Поиск пользователя</strong>
+  <input class="input" id="adminSearch" placeholder="Поиск по имени или ID" oninput="renderAdmin()">
+  <div id="adminAccountList"></div>
+ </div>
+
+ <div class="card admin-card">
+  <strong>Быстрое управление</strong>
+  <p class="small">Изменения ниже пока действуют только в локальном демо-аккаунте.</p>
+  <button class="btn secondary" onclick="adminSetPremium()">Активировать PREMIUM для теста</button>
+  <div style="height:9px"></div>
+  <button class="btn secondary" onclick="adminExtend()">Продлить PREMIUM на месяц (тест)</button>
+  <div style="height:9px"></div>
+  <button class="btn danger" onclick="adminSetFree()">Перевести на FREE (тест)</button>
+ </div>
+
+ <div class="notice">В настоящей версии админка должна получать аккаунты и выполнять действия через защищённый сервер. Этот макет не управляет чужими аккаунтами и не подтверждает платежи.</div>
+</section>
+
+</main>
+<div class="footer-note">KOTOV VPN · PREMIUM CONNECTION<br>Единый личный кабинет</div>
+</div>
+
+<nav class="nav" id="nav">
+ <button class="active" data-section="home" onclick="showSection('home')"><span>⌂</span>Главная</button>
+ <button data-section="users" onclick="showSection('users')"><span>♙</span>Пользователи</button>
+ <button data-section="plans" onclick="showSection('plans')"><span>◇</span>Тарифы</button>
+ <button data-section="apps" onclick="showSection('apps')"><span>◈</span>Приложения</button>
+ <button data-section="support" onclick="showSection('support')"><span>?</span>Помощь</button>
+ <button id="adminNav" class="hidden" data-section="admin" onclick="showSection('admin')"><span>⚙</span>Админ</button>
+</nav>
+
+<!-- ОКНО ДОБАВЛЕНИЯ HAPP -->
+<div class="modal-bg" id="addModal" onclick="if(event.target===this)closeAddModal()">
+ <div class="modal">
+  <button class="close" onclick="closeAddModal()">×</button>
+  <h2>Добавить пользователя</h2>
+  <p>Вставь персональную ссылку VPN-подписки, которую нужно открыть в HAPP.</p>
+  <label class="small">Имя пользователя или устройства</label>
+  <input class="input" id="newUserName" placeholder="Например: Телефон мамы">
+  <label class="small">Ссылка HAPP</label>
+  <input class="input" id="newUserLink" placeholder="https://...">
+  <div class="small" id="addPriceInfo"></div>
+  <div style="height:14px"></div>
+  <button class="btn" onclick="addUser()">Добавить пользователя</button>
+  <div style="height:9px"></div>
+  <button class="btn secondary" onclick="closeAddModal()">Отмена</button>
+ </div>
+</div>
+
+<!-- ОКНО РЕДАКТИРОВАНИЯ -->
+<div class="modal-bg" id="editModal" onclick="if(event.target===this)closeEditModal()">
+ <div class="modal">
+  <button class="close" onclick="closeEditModal()">×</button>
+  <h2>Изменить HAPP-ссылку</h2>
+  <input type="hidden" id="editUserId">
+  <label class="small">Новая ссылка</label>
+  <input class="input" id="editUserLink" placeholder="https://...">
+  <button class="btn" onclick="saveEditedLink()">Сохранить ссылку</button>
+ </div>
+</div>
+
+<script>
+const ADMIN_ID = "7036899752";
+const FREE_HOURS = 24;
+const PREMIUM_PRICE = 399;
+const INCLUDED_USERS = 3;
+const EXTRA_USER_PRICE = 90;
+const STORAGE_KEY = "kotovvpn_demo_account_v4";
+
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+// Проверка Telegram ID для отображения админ-раздела.
+// Это только визуальная проверка. Настоящая авторизация — на сервере.
+const telegramUser = tg?.initDataUnsafe?.user || null;
+const currentTelegramId = telegramUser?.id ? String(telegramUser.id) : "";
+const isAdmin = currentTelegramId === ADMIN_ID;
+
+if(isAdmin){
+ document.getElementById("adminNav").classList.remove("hidden");
+}
+
+function defaultState(){
+ return {
+  plan:"FREE",
+  trialStartedAt:Date.now(),
+  premiumExpiresAt:null,
+  users:[{
+   id:1,
+   name:"Основной пользователь",
+   link:"",
+   owner:true,
+   createdAt:Date.now()
+  }]
+ };
+}
+
+function loadState(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  return raw?JSON.parse(raw):defaultState();
+ }catch(e){return defaultState();}
+}
+let state=loadState();
+if(!state.users)state.users=[];
+function saveState(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+
+function isPremium(){
+ return state.plan==="PREMIUM" &&
+ state.premiumExpiresAt && Date.now()<state.premiumExpiresAt;
+}
+function isTrialActive(){
+ return state.plan==="FREE" &&
+ Date.now()<state.trialStartedAt+FREE_HOURS*3600000;
+}
+function hasAccess(){return isPremium()||isTrialActive();}
+function userLimit(){return isPremium()?INCLUDED_USERS:1;}
+
+function showSection(id){
+ if(id==="admin"&&!isAdmin){
+  alert("Нет доступа.");
+  return;
+ }
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.section===id);
+ });
+ if(id==="users")renderUsers();
+ if(id==="home")renderHome();
+ if(id==="admin")renderAdmin();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function formatDate(ts){
+ return new Date(ts).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+}
+function timeLeft(ts){
+ let ms=Math.max(0,ts-Date.now());
+ const h=Math.floor(ms/3600000);
+ const m=Math.floor(ms%3600000/60000);
+ const s=Math.floor(ms%60000/1000);
+ return [h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
+}
+
+function renderHome(){
+ const premium=isPremium();
+ const trial=isTrialActive();
+ const expiry=premium?state.premiumExpiresAt:state.trialStartedAt+FREE_HOURS*3600000;
+ document.getElementById("planName").textContent=premium?"PREMIUM":"FREE";
+ document.getElementById("planStatus").textContent=premium?"АКТИВНА":trial?"ПРОБНЫЙ ДОСТУП":"ИСТЁК";
+ document.getElementById("planDescription").textContent=premium?
+  "Платная подписка · 399 ₽ в месяц":
+  trial?"Бесплатный доступ на 24 часа":"Пробный период закончился. Подключите PREMIUM.";
+ document.getElementById("expiryLabel").textContent=premium?"До окончания подписки":"До окончания пробного периода";
+ document.getElementById("expiryDate").textContent="Дата окончания: "+formatDate(expiry);
+ document.getElementById("countdown").textContent=timeLeft(expiry);
+ document.getElementById("trialProgress").style.width=
+  premium||trial?"100%":"0%";
+ document.getElementById("renewButton").textContent=premium?"Продлить PREMIUM":"Подключить PREMIUM";
+ const count=state.users.length,limit=userLimit();
+ document.getElementById("userCount").textContent=count+" / "+limit;
+ document.getElementById("userProgress").style.width=Math.min(100,count/limit*100)+"%";
+ document.getElementById("userLimitText").textContent=premium?
+  "PREMIUM: 3 пользователя включено":"FREE: 1 пользователь";
+}
+
+function renderUsers(){
+ const count=state.users.length,limit=userLimit(),premium=isPremium();
+ document.getElementById("usersCountBig").textContent=count+" / "+limit;
+ document.getElementById("usersPlanTag").textContent=premium?"PREMIUM":"FREE";
+ document.getElementById("usersProgress").style.width=Math.min(100,count/limit*100)+"%";
+ document.getElementById("usersTotal").textContent=count+" пользователей";
+ document.getElementById("usersDescription").textContent=premium?
+  "Три пользователя включены. Каждый следующий — 90 ₽ в месяц.":
+  "В FREE доступен один пользователь в течение 24 часов.";
+
+ let notice="";
+ if(!hasAccess()){
+  notice='<div class="notice red">Пробный период закончился. Подключите PREMIUM для продолжения работы VPN.</div>';
+ }else if(count>=limit){
+  notice='<div class="notice">Лимит включённых пользователей достигнут. Для добавления следующего пользователя нужен PREMIUM или дополнительное место.</div>';
+ }
+ document.getElementById("usersNotice").innerHTML=notice;
+
+ document.getElementById("usersList").innerHTML=state.users.map(u=>`
+  <div class="device">
+   <div class="device-top">
+    <div class="device-icon">📱</div>
+    <div class="device-info">
+     <strong>${escapeHtml(u.name)}</strong>
+     <span>${u.owner?"Владелец аккаунта":"Дополнительный пользователь"}</span><br>
+     <span>${u.link?"Персональная ссылка добавлена":"Ссылка не указана"}</span>
+    </div>
+   </div>
+   <div class="device-actions">
+    ${u.link?`<button class="icon-btn" onclick="openHappLink(${u.id})">Открыть ссылку</button><button class="icon-btn" onclick="copyHappLink(${u.id})">Копировать</button>`:""}
+    ${!u.owner?`<button class="icon-btn" onclick="editLink(${u.id})">Изменить ссылку</button><button class="icon-btn" onclick="removeUser(${u.id})">Удалить</button>`:""}
+   </div>
+  </div>
+ `).join("");
+}
+
+function openAddModal(){
+ if(!hasAccess()){
+  alert("Пробный период закончился. Подключите PREMIUM.");
+  showSection("plans");
+  return;
+ }
+ const premium=isPremium();
+ const count=state.users.length;
+ if(!premium&&count>=1){
+  alert("В FREE доступен один пользователь. Подключите PREMIUM за 399 ₽ в месяц.");
+  showSection("plans");
+  return;
+ }
+ document.getElementById("addPriceInfo").textContent=
+  premium&&count>=3?
+  "Дополнительное место: 90 ₽ за месяц. Оплата пока не подключена.":
+  "Пользователь входит в доступный лимит.";
+ document.getElementById("newUserName").value="";
+ document.getElementById("newUserLink").value="";
+ document.getElementById("addModal").classList.add("show");
+}
+function closeAddModal(){document.getElementById("addModal").classList.remove("show");}
+
+function validVpnLink(value){
+ try{
+  const url=new URL(value);
+  return url.protocol==="https:"||url.protocol==="http:";
+ }catch(e){return false;}
+}
+
+function addUser(){
+ const name=document.getElementById("newUserName").value.trim();
+ const link=document.getElementById("newUserLink").value.trim();
+ if(!name){alert("Укажи имя пользователя.");return;}
+ if(!validVpnLink(link)){
+  alert("Вставь корректную ссылку VPN-подписки, начинающуюся с https:// или http://");
+  return;
+ }
+ if(!hasAccess()){alert("Подписка закончилась.");return;}
+ if(!isPremium()&&state.users.length>=1){
+  alert("Для добавления пользователей подключи PREMIUM.");
+  return;
+ }
+ if(isPremium()&&state.users.length>=3){
+  const ok=confirm("Добавляется дополнительный пользователь за 90 ₽ в месяц. В демо-версии платёж не проводится. Продолжить?");
+  if(!ok)return;
+ }
+ state.users.push({
+  id:Date.now(),
+  name,
+  link,
+  owner:false,
+  createdAt:Date.now()
+ });
+ saveState();
+ closeAddModal();
+ renderUsers();
+ renderHome();
+ alert("Пользователь добавлен. Ссылка сохранена в демо-версии личного кабинета.");
+}
+
+function removeUser(id){
+ if(!confirm("Удалить пользователя и его ссылку из списка?"))return;
+ state.users=state.users.filter(u=>u.id!==id);
+ saveState();renderUsers();renderHome();
+}
+
+function findUser(id){return state.users.find(u=>u.id===id);}
+function openHappLink(id){
+ const user=findUser(id);
+ if(user?.link)window.open(user.link,"_blank");
+}
+async function copyHappLink(id){
+ const user=findUser(id);
+ if(!user?.link)return;
+ try{
+  await navigator.clipboard.writeText(user.link);
+  alert("Ссылка скопирована.");
+ }catch(e){alert("Не удалось скопировать ссылку.");}
+}
+function editLink(id){
+ const user=findUser(id);
+ if(!user)return;
+ document.getElementById("editUserId").value=id;
+ document.getElementById("editUserLink").value=user.link||"";
+ document.getElementById("editModal").classList.add("show");
+}
+function closeEditModal(){document.getElementById("editModal").classList.remove("show");}
+function saveEditedLink(){
+ const id=Number(document.getElementById("editUserId").value);
+ const link=document.getElementById("editUserLink").value.trim();
+ if(!validVpnLink(link)){alert("Проверь ссылку. Нужен адрес http:// или https://");return;}
+ const user=findUser(id);
+ if(!user)return;
+ user.link=link;
+ saveState();closeEditModal();renderUsers();
+ alert("Ссылка обновлена.");
+}
+
+function requestPayment(type){
+ alert(type==="renew"?
+  "Продление будет подключено после интеграции платёжной системы.":
+  "Оплата PREMIUM за 399 ₽ будет подключена на следующем этапе.");
+}
+
+// АДМИН-ПАНЕЛЬ — ДЕМО-ДЕЙСТВИЯ
+function renderAdmin(){
+ if(!isAdmin)return;
+ const premium=isPremium();
+ document.getElementById("adminUsers").textContent="1";
+ document.getElementById("adminPremium").textContent=premium?"1":"0";
+ document.getElementById("adminFree").textContent=premium?"0":"1";
+ document.getElementById("adminExtra").textContent=Math.max(0,state.users.length-3);
+
+ const query=(document.getElementById("adminSearch").value||"").toLowerCase();
+ const matches=state.users.filter(u=>
+  u.name.toLowerCase().includes(query)||String(u.id).includes(query)
+ );
+ document.getElementById("adminAccountList").innerHTML=matches.map(u=>`
+  <div class="device">
+   <div class="device-info">
+    <strong>${escapeHtml(u.name)}</strong>
+    <span>ID записи: ${u.id}</span><br>
+    <span>${u.owner?"Владелец":"Пользователь"} · ${u.link?"HAPP-ссылка есть":"Без ссылки"}</span>
+   </div>
+  </div>
+ `).join("")||'<p class="small">Ничего не найдено.</p>';
+}
+function requireAdmin(){
+ if(!isAdmin){alert("Доступ запрещён.");return false;}
+ return true;
+}
+function adminSetPremium(){
+ if(!requireAdmin())return;
+ state.plan="PREMIUM";
+ state.premiumExpiresAt=Date.now()+30*24*60*60*1000;
+ saveState();renderHome();renderUsers();renderAdmin();
+ alert("Тестовый PREMIUM активирован на 30 дней.");
+}
+function adminExtend(){
+ if(!requireAdmin())return;
+ const now=Date.now();
+ const base=isPremium()?state.premiumExpiresAt:now;
+ state.plan="PREMIUM";
+ state.premiumExpiresAt=base+30*24*60*60*1000;
+ saveState();renderHome();renderUsers();renderAdmin();
+ alert("Тестовое продление добавлено на 30 дней.");
+}
+function adminSetFree(){
+ if(!requireAdmin())return;
+ if(!confirm("Перевести текущий демо-аккаунт на FREE?"))return;
+ state.plan="FREE";
+ state.premiumExpiresAt=null;
+ saveState();renderHome();renderUsers();renderAdmin();
+ alert("Тестовый аккаунт переведён на FREE.");
+}
+
+// Первичная загрузка
+saveState();
+renderHome();
+renderUsers();
+setInterval(()=>{
+ renderHome();
+ if(document.getElementById("users").classList.contains("active"))renderUsers();
+},1000);
+</script>
+</body>
+</html>
